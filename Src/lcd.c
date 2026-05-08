@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include "main.h"
 #include "lcd.h"
+#include "user_timer.h"
 
 //Caracter definido por usuario para cargar en la memoria CGRAM del LCD
 const int8_t UserFont[8][8] =

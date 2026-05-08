@@ -59,22 +59,14 @@ typedef struct {
 #define TIM_CCER_CC1E         ( 0x1UL << 0U )
 #define TIM_CCMR1_OC1M_PWM1   ( 0x6UL << 4U )   // OC1M = 110b
 #define TIM_CCMR1_OC1PE       ( 0x1UL << 3U )   // preload CCR1
+#define TIM_EGR_UG            ( 0x1UL << 0U )   // update generation
 
-/* ── Parámetros de la señal PWM ── 
 #define TIMER_PSC    63U    // 64 MHz / 64 = 1 MHz tick
-#define TIMER_ARR   999U    // 1 MHz / 1000 = 1 kHz
-#define TIMER_CCR1  250U    // 250/1000 = 25% duty cycle inicial
-
-*/
-
-/* ── Generar una interrupción cada 40 ms ── */
-
-#define TIMER_PSC    6399U   // 64 MHz / 6400 = 10 kHz tick
-#define TIMER_ARR    399U    // 10 kHz / 400 = 25 Hz → 40 ms period
 
 
-/* ── Prototipos ── */
+/* ── Prototipos ── 
 void USER_Timer2_PWM_Init(void);
 void USER_Timer2_SetDuty(uint8_t duty_percent);
+*/
 
 #endif /* USER_TIMER_H_ */

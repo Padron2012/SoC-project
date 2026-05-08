@@ -33,35 +33,99 @@
  *   8. EGR: UG=1  (cargar preloads de PSC, ARR, CCR1)
  *   9. CR1: CEN=1  (arrancar contador)
  * ════════════════════════════════════════════════════════════════════════ */
-void USER_Timer2_PWM_Init(void) {
+
+
+void USER_TIM2_Delay_40ms(){
 
     /* 1. Reloj TIM2 */
     RCC->APB1ENR |= (0x1UL << 0U);
 
-    /* 2. Prescaler: 64 MHz / 64 = 1 MHz */
+    /* 2. Asegurar que contador esta parado */
+    TIM2->CR1 &= ~TIM_CR1_CEN;
+
+    /* 3. Prescaler: 64 MHz / 64 = 1 MHz */
     TIM2->PSC = TIMER_PSC;   // 63
 
-    /* 3. Auto-Reload: 1 MHz / 1000 = 1 kHz */
-    TIM2->ARR = TIMER_ARR;   // 999
+    /* 4. ARR a 40,000 ticks = 40 ms */
+    TIM2->ARR = 399U;   // 10 kHz / 400 = 25 Hz → 40 ms period
 
-    /* 4. Auto-Reload Preload Enable */
-    TIM2->CR1 |= TIM_CR1_ARPE;
+    /* 5. Limpiar flag UIF */
+    TIM2->SR &= ~TIM_SR_UIF;
 
-    /* 5. CCMR1: limpiar canal 1, luego PWM1 + preload */
-    TIM2->CCMR1 &= ~(0xFFUL << 0U);
-    TIM2->CCMR1 |=  TIM_CCMR1_OC1M_PWM1 | TIM_CCMR1_OC1PE;
+    /* 6. Generar evento de actualización para cargar PSC y ARR */
+    TIM2->EGR |= TIM_EGR_UG;
 
-    /* 6. Duty cycle inicial: 25% */
-    TIM2->CCR1 = TIMER_CCR1;   // 250
-
-    /* 7. Habilitar salida canal 1 */
-    TIM2->CCER |= TIM_CCER_CC1E;
-
-    /* 8. Evento de actualización — transfiere preloads */
-    TIM2->EGR |= (0x1UL << 0U);
-
-    /* 9. Arrancar el contador */
+    /* 7. Arrancar el contador */
     TIM2->CR1 |= TIM_CR1_CEN;
+
+    /* 8. Esperar hasta que se desborde (UIF = 1) */
+    while (!(TIM2->SR & TIM_SR_UIF));
+
+    /* 9. Parar el contador y limpiar flag */
+    TIM2->CR1 &= ~TIM_CR1_CEN;
+    TIM2->SR  &= ~TIM_SR_UIF;
+}
+
+void USER_TIM_Delay_4_1ms(void) {
+
+    /* 1. Reloj TIM2 */ 
+    RCC->APB1ENR |= (0x1UL << 0U);
+    
+    /* 2. Asegurar que contador esta parado */
+    TIM2->CR1 &= ~TIM_CR1_CEN;
+
+    TIM2->PSC = TIMER_PSC;   // 63
+
+    /* 4. ARR a  4,100 ticks = 4.1 ms */
+    TIM2->ARR = 4099;    
+
+    /* 5. Limpiar flag UIF */
+    TIM2->SR &= ~TIM_SR_UIF;
+
+    /* 6. Generar evento de actualización para cargar PSC y ARR */
+    TIM2->EGR |= TIM_EGR_UG;
+
+    /* 7. Arrancar el contador */
+    TIM2->CR1 |= TIM_CR1_CEN;
+
+    /* 8. Esperar hasta que se desborde (UIF = 1) */
+    while (!(TIM2->SR & TIM_SR_UIF));
+
+    /* 9. Parar el contador y limpiar flag */
+    TIM2->CR1 &= ~TIM_CR1_CEN;
+    TIM2->SR  &= ~TIM_SR_UIF;
+}
+
+void USER_TIM_Delay_53us(void){
+
+    /*seguir los mismos pasos que los anteriores cambiando el ARR*/
+
+    /* 1. Reloj TIM2 */ 
+    RCC->APB1ENR |= (0x1UL << 0U);
+    
+    /* 2. Asegurar que contador esta parado */
+    TIM2->CR1 &= ~TIM_CR1_CEN;
+
+    TIM2->PSC = TIMER_PSC;   // 63
+
+    /* 4. ARR a  53 ticks = 53 us */
+    TIM2->ARR = 53;    
+
+    /* 5. Limpiar flag UIF */
+    TIM2->SR &= ~TIM_SR_UIF;
+
+    /* 6. Generar evento de actualización para cargar PSC y ARR */
+    TIM2->EGR |= TIM_EGR_UG;
+
+    /* 7. Arrancar el contador */
+    TIM2->CR1 |= TIM_CR1_CEN;
+
+    /* 8. Esperar hasta que se desborde (UIF = 1) */
+    while (!(TIM2->SR & TIM_SR_UIF));
+
+    /* 9. Parar el contador y limpiar flag */
+    TIM2->CR1 &= ~TIM_CR1_CEN;
+    TIM2->SR  &= ~TIM_SR_UIF;
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
