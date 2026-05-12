@@ -1,3 +1,10 @@
+/*
+
+Este archivo estan todos los pines a usar del LCD,
+prototipos de funciones y definicion de comandos 
+
+*/
+
 #ifndef INC_LCD_H_
 #define INC_LCD_H_
 

@@ -1,3 +1,8 @@
+/*
+(NO TOCAR)
+
+*/
+
 #include <stdint.h>
 #include "main.h"
 #include "user_uart.h"

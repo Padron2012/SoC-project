@@ -1,3 +1,8 @@
+/* 
+  Este archivo contiene las funciones para el LCD
+*/
+
+
 #include <stdint.h>
 #include "main.h"
 #include "lcd.h"

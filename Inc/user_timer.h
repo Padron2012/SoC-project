@@ -1,27 +1,6 @@
  /**
- ******************************************************************************
- * @file    user_timer.h
- * @author  Equipo 5
- * @board   NUCLEO-F103RB (STM32F103RB)
- ******************************************************************************
- * @brief   Módulo PWM — TIM2_CH1 sobre PA0.
- *
- *  PARTE I  : 1 kHz, 25% duty cycle fijo.
- *  PARTE II : duty cycle variable via USER_Timer2_SetDuty().
- *
- *  Cálculo:
- *    TIM2_CLK = 64 MHz  (APB1=32MHz, divisor≠1 → timer recibe ×2)
- *    PSC = 63  → f_cnt = 64 MHz / 64 = 1 MHz
- *    ARR = 999 → f_PWM = 1 MHz / 1000 = 1 kHz   ✓
- *    CCR1 = 250 → duty = 250/1000 = 25%           ✓
- *
- *  Estructura de registros TIM2 (timer general — RM0008 §15.4):
- *    0x00 CR1  0x04 CR2  0x08 SMCR  0x0C DIER  0x10 SR   0x14 EGR
- *    0x18 CCMR1  0x1C CCMR2  0x20 CCER
- *    0x24 CNT  0x28 PSC  0x2C ARR
- *    0x30 RESERVED  ← sin RCR (solo timers avanzados lo tienen)
- *    0x34 CCR1  ← duty cycle
- ******************************************************************************
+   Este programa se usa para declarar todo las variables
+   y funciones sobre los timers, para generar señales
  */
 
 #ifndef USER_TIMER_H_
@@ -48,18 +27,52 @@ typedef struct {
 } TIM_TypeDef;
 
 /* ── Dirección base y puntero ── */
-#define TIM2_BASE   0x40000000UL
-#define TIM2        ((TIM_TypeDef *) TIM2_BASE)
+#define TIM2_BASE   0x40000000UL // sirve para lo de printf
+#define TIM3_BASE   0x40000400UL // sirve para lo de las funciones de delay
+#define TIM4_BASE   0x40000800UL // sirve para el timer dedicado de 40 ms del modelo
+
+#define TIM2         ((TIM_TypeDef *) TIM2_BASE)
+#define TIM3         ((TIM_TypeDef *) TIM3_BASE)
+#define TIM4         ((TIM_TypeDef *) TIM4_BASE)
+
 
 /* ── Bits de control ── */
+
+// TIM Control Registers
 #define TIM_CR1_CEN           ( 0x1UL << 0U )
 #define TIM_CR1_ARPE          ( 0x1UL << 7U )
+
+// Status Register, una vez que la alarma sonó, se vuelve a limpiar y empieza de nuevo
 #define TIM_SR_UIF            ( 0x1UL << 0U )
+
+// DIER, es el que activa la alarma una vez que llego al overflow
 #define TIM_DIER_UIE          ( 0x1UL << 0U )
-#define TIM_CCER_CC1E         ( 0x1UL << 0U )
-#define TIM_CCMR1_OC1M_PWM1   ( 0x6UL << 4U )   // OC1M = 110b
-#define TIM_CCMR1_OC1PE       ( 0x1UL << 3U )   // preload CCR1
+
+// EGR carga los valores al PSR y ARR desde el primer ciclo 
 #define TIM_EGR_UG            ( 0x1UL << 0U )   // update generation
+
+// TIM CCER habilitamos salida por canal
+#define TIM_CCER_CC1E         ( 0x1UL << 0U  )
+#define TIM_CCER_CC2E         ( 0x1UL << 4U  )
+#define TIM_CCER_CC3E         ( 0x1UL << 8U  )
+#define TIM_CCER_CC4E         ( 0x1UL << 12U )
+
+// TIM CCMR1 — modo y preload CH1
+#define TIM_CCMR1_OC1M_PWM1   ( 0x6UL << 4U )   // OC1M = 110b
+#define TIM_CCMR1_OC2PE       ( 0x1UL << 3U )   // preload CCR1
+
+// TIM CCMR1 — modo y preload CH2
+#define TIM_CCMR1_OC1M_PWM1   ( 0x6UL << 12U )   // OC1M = 110b
+#define TIM_CCMR1_OC2PE       ( 0x1UL << 11U )   // preload CCR1
+
+// TIM CCMR1 — modo y preload CH3
+#define TIM_CCMR2_OC3M_PWM1   ( 0x6UL << 4U )   // OC1M = 110b
+#define TIM_CCMR2_OC3PE       ( 0x1UL << 3U )   // preload CCR1
+
+// TIM CCMR1 — modo y preload CH4
+#define TIM_CCMR2_OC4M_PWM1   ( 0x6UL << 12U )   // OC1M = 110b
+#define TIM_CCMR2_OC4PE       ( 0x1UL << 11U )   // preload CCR1
+
 
 #define TIMER_PSC    63U    // 64 MHz / 64 = 1 MHz tick
 

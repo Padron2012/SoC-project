@@ -1,12 +1,5 @@
 /**
- ******************************************************************************
- * @file    user_uart.c
- * @author  Equipo 5
- * @board   NUCLEO-F103RB (STM32F103RB)
- ******************************************************************************
- * @brief   Implementación USART1 — 115200 bps, 8N1.
- *          _write() redirige printf() al puerto serie (newlib syscall).
- ******************************************************************************
+    Implementación de las funciones de user_uart.h
  */
 
 #include <stdint.h>

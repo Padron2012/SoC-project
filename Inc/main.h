@@ -1,14 +1,6 @@
 /**
- ******************************************************************************
- * @file    main.h
- * @author  Equipo 5
- * @board   NUCLEO-F103RB (STM32F103RB)
- ******************************************************************************
- * @brief   Definición de estructuras y punteros a periféricos del STM32F103RB.
- *          Actividad M2.8 — PWM con STM32
- *
- *          Periféricos cubiertos: FLASH, RCC, GPIO, USART
- ******************************************************************************
+ En este programa se define todo de registros del STM32 que vayas a usar, pines, constantes, ADC
+ (probablemente no lo vayamos a tocar asi que asi dejalo)
  */
 
 #ifndef MAIN_H_
@@ -65,26 +57,58 @@ typedef struct {
     volatile uint32_t GTPR;
 } USART_TypeDef;
 
+/* ─── ADC ────────────────────────────────────────────────────────────────── */
+typedef struct {
+    volatile uint32_t SR;     // status
+    volatile uint32_t CR1;    // control 1
+    volatile uint32_t CR2;    // control 2
+    volatile uint32_t SMPR1;  // sample time canal 10-17
+    volatile uint32_t SMPR2;  // sample time canal 0-9
+    volatile uint32_t JOFR1;  // offset canal inyectado (no lo usamos)
+    volatile uint32_t JOFR2;
+    volatile uint32_t JOFR3;
+    volatile uint32_t JOFR4;
+    volatile uint32_t HTR;    // umbral alto watchdog
+    volatile uint32_t LTR;    // umbral bajo watchdog
+    volatile uint32_t SQR1;   // secuencia conversión 13-16
+    volatile uint32_t SQR2;   // secuencia conversión 7-12
+    volatile uint32_t SQR3;   // secuencia conversión 1-6
+    volatile uint32_t DR;     // resultado de la conversión ← este es el importante
+} ADC_TypeDef;
+
 /* ─── Direcciones base (RM0008, mapa de memoria) ────────────────────────── */
 #define FLASH_BASE   0x40022000UL
 #define RCC_BASE     0x40021000UL
-#define GPIOA_BASE   0x40010800UL   // PA0=TIM2_CH1(PWM), PA5=LED placa,
-                                     // PA6=LED Verde, PA7=LED Azul,
-                                     // PA9=TX, PA10=RX
+
+#define GPIOA_BASE   0x40010800UL   // PA0=TIM2_CH1(PWM), PA5=LED placa, PA6=LED Verde, PA7=LED Azul, PA9=TX, PA10=RX
 #define GPIOB_BASE   0x40010C00UL   // PB0,1,10,11=cols teclado; PB12-15=filas
 #define GPIOC_BASE   0x40011000UL   // PC13=botón B1
+
 #define USART1_BASE  0x40013800UL
+#define USART2_BASE  0x40004400UL   // USART2 para la esp6288
+
+#define ADC1_BASE    0x40012400UL  
+
 
 /* ─── Punteros a periféricos ─────────────────────────────────────────────── */
 #define FLASH   ((FLASH_TypeDef  *) FLASH_BASE )
 #define RCC     ((RCC_TypeDef    *) RCC_BASE   )
+
 #define GPIOA   ((GPIO_TypeDef   *) GPIOA_BASE )
 #define GPIOB   ((GPIO_TypeDef   *) GPIOB_BASE )
 #define GPIOC   ((GPIO_TypeDef   *) GPIOC_BASE )
+
 #define USART1  ((USART_TypeDef  *) USART1_BASE)
+#define USART2  ((USART_TypeDef  *) USART1_BASE)
+
+#define ADC1    ((ADC_TypeDef    *) ADC1_BASE  )
 
 /* ─── Prototipos ─────────────────────────────────────────────────────────── */
 void USER_SystemClock_Config(void);
-void USER_GPIO_Init(void);
+void USER_GPIO_Init(void); 
+
+void USER_USART2_Init(void); // configura USART2 para tX/RX con el ESP8266. 
+void USER_ADC1_Init(void);
+uint16_t USER_ADC1_Read(void);
 
 #endif /* MAIN_H_ */
