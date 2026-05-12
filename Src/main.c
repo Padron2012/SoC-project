@@ -27,10 +27,88 @@ int main(void){
     }
 }
 
-void USER_GPIO_Init(void)
-{
-    // aquí van los pines — los vamos agregando uno por uno
+void USER_GPIO_Init(void) {
+
+// ── GPIOA ──
+
+    // reloj GPIOA
+    RCC->APB2ENR |= (0x1UL << 2U);   
+
+    // PA0 → Input analógico (ADC)
+    GPIOA->CRL &= ~(0xFUL << 0U);    // limpiar PA0 → 0000 = analog input
+
+    // PA2 → USART2 TX → AF Push-Pull 2MHz → 1010
+    GPIOA->CRL &= ~(0xFUL <<  8U);
+    GPIOA->CRL |=  (0x1UL << 11U) | (0x1UL <<  9U);
+
+    // PA3 → USART2 RX → Input Floating → 0100
+    GPIOA->CRL &= ~(0xFUL << 12U);
+    GPIOA->CRL |=  (0x1UL << 14U);
+
+    // PA6 → TIM3_CH1 → AF Push-Pull 2MHz → 1010
+    GPIOA->CRL &= ~(0xFUL << 24U);
+    GPIOA->CRL |=  (0x1UL << 27U) | (0x1UL << 25U);
+
+    // PA7 → TIM3_CH2 → AF Push-Pull 2MHz → 1010
+    GPIOA->CRL &= ~(0xFUL << 28U);
+    GPIOA->CRL |=  (0x1UL << 31U) | (0x1UL << 29U);
+
+    // PA9 → USART1 TX → AF Push-Pull 2MHz → 1010
+    GPIOA->CRH &= ~(0xFUL <<  4U);
+    GPIOA->CRH |=  (0x1UL <<  7U) | (0x1UL <<  5U);
+
+    // PA10 → USART1 RX → Input Floating → 0100
+    GPIOA->CRH &= ~(0xFUL <<  8U);
+    GPIOA->CRH |=  (0x1UL << 10U);
+
+// ── GPIOB ──────────────────────────────────────────────────────────────
+    RCC->APB2ENR |= (0x1UL << 3U);   // reloj GPIOB
+
+    // PB0 → TIM3_CH3 → AF Push-Pull 2MHz → 1010
+    GPIOB->CRL &= ~(0xFUL <<  0U);
+    GPIOB->CRL |=  (0x1UL <<  3U) | (0x1UL <<  1U);
+
+    // PB1 → TIM3_CH4 → AF Push-Pull 2MHz → 1010
+    GPIOB->CRL &= ~(0xFUL <<  4U);
+    GPIOB->CRL |=  (0x1UL <<  7U) | (0x1UL <<  5U);
+
+// ── GPIOC ──────────────────────────────────────────────────────────────
+    RCC->APB2ENR |= (0x1UL << 4U);   // reloj GPIOC
+
+    // PC6 → LCD RS → Output Push-Pull 2MHz → 0010
+    GPIOC->CRL &= ~(0xFUL << 24U);
+    GPIOC->CRL |=  (0x1UL << 25U);
+
+    // PC7 → LCD RW → Output Push-Pull 2MHz → 0010
+    GPIOC->CRL &= ~(0xFUL << 28U);
+    GPIOC->CRL |=  (0x1UL << 29U);
+
+    // PC8 → LCD EN → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH &= ~(0xFUL <<  0U);
+    GPIOC->CRH |=  (0x1UL <<  1U);
+
+    // PC9 → LCD D4 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH &= ~(0xFUL <<  4U);
+    GPIOC->CRH |=  (0x1UL <<  5U);
+
+    // PC10 → LCD D5 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH &= ~(0xFUL <<  8U);
+    GPIOC->CRH |=  (0x1UL <<  9U);
+
+    // PC11 → LCD D6 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH &= ~(0xFUL << 12U);
+    GPIOC->CRH |=  (0x1UL << 13U);
+
+    // PC12 → LCD D7 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH &= ~(0xFUL << 16U);
+    GPIOC->CRH |=  (0x1UL << 17U);
+
+    // PC13 → Botón freno → Input Pull-up → 1000
+    GPIOC->CRH &= ~(0xFUL << 20U);
+    GPIOC->CRH |=  (0x1UL << 23U);
+    GPIOC->ODR |=  (0x1UL << 13U);   // activar pull-up
 }
+
 
 void USER_SystemClock_Config(void) {
 

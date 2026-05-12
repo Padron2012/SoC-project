@@ -77,9 +77,15 @@ typedef struct {
 #define TIMER_PSC    63U    // 64 MHz / 64 = 1 MHz tick
 
 
-/* ── Prototipos ── 
-void USER_Timer2_PWM_Init(void);
-void USER_Timer2_SetDuty(uint8_t duty_percent);
-*/
+
+void USER_TIM2_Delay_40ms(void);
+void USER_TIM_Delay_4_1ms(void);
+void USER_TIM_Delay_53us(void);
+void USER_TIM_Delay_100us(void);
+void USER_TIM_Delay_10us(void);
+void USER_TIM_Delay_1ms(void);
+void USER_TIM4_Init(void);
+
+
 
 #endif /* USER_TIMER_H_ */
