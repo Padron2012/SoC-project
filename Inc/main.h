@@ -8,7 +8,7 @@
 
 #include <stdint.h>
 
-/* ─── FLASH ─────────────────────────────────────────────────────────────── */
+/* ─── FLASH ──── */
 typedef struct {
     volatile uint32_t ACR;
     volatile uint32_t KEYR;
@@ -21,7 +21,7 @@ typedef struct {
     volatile uint32_t WRPR;
 } FLASH_TypeDef;
 
-/* ─── RCC ────────────────────────────────────────────────────────────────── */
+/* ─── RCC ───── */
 typedef struct {
     volatile uint32_t CR;
     volatile uint32_t CFGR;
@@ -35,7 +35,7 @@ typedef struct {
     volatile uint32_t CSR;
 } RCC_TypeDef;
 
-/* ─── GPIO ───────────────────────────────────────────────────────────────── */
+/* ─── GPIO ───── */
 typedef struct {
     volatile uint32_t CRL;   // configuración pines 0-7
     volatile uint32_t CRH;   // configuración pines 8-15
@@ -46,7 +46,7 @@ typedef struct {
     volatile uint32_t LCKR;  // lock
 } GPIO_TypeDef;
 
-/* ─── USART ──────────────────────────────────────────────────────────────── */
+/* ─── USART ──── */
 typedef struct {
     volatile uint32_t SR;
     volatile uint32_t DR;
@@ -57,7 +57,7 @@ typedef struct {
     volatile uint32_t GTPR;
 } USART_TypeDef;
 
-/* ─── ADC ────────────────────────────────────────────────────────────────── */
+/* ─── ADC ──── */
 typedef struct {
     volatile uint32_t SR;     // status
     volatile uint32_t CR1;    // control 1
@@ -76,7 +76,24 @@ typedef struct {
     volatile uint32_t DR;     // resultado de la conversión ← este es el importante
 } ADC_TypeDef;
 
-/* ─── Direcciones base (RM0008, mapa de memoria) ────────────────────────── */
+/* ─── NVIC ─── */
+typedef struct {
+    volatile uint32_t ISER[8];   // Interrupt Set-Enable Registers
+    volatile uint32_t RESERVED0[24];
+    volatile uint32_t ICER[8];   // Interrupt Clear-Enable Registers
+    volatile uint32_t RESERVED1[24];
+    volatile uint32_t ISPR[8];   // Interrupt Set-Pending Registers
+    volatile uint32_t RESERVED2[24];
+    volatile uint32_t ICPR[8];   // Interrupt Clear-Pending Registers
+    volatile uint32_t RESERVED3[24];
+    volatile uint32_t IABR[8];   // Interrupt Active Bit Registers
+    volatile uint32_t RESERVED4[56];
+    volatile uint8_t  IP[240];   // Interrupt Priority Registers (1 byte cada uno)
+    volatile uint32_t RESERVED5[644];
+    volatile uint32_t STIR;      // Software Trigger Interrupt Register
+} NVIC_TypeDef;
+
+/* ─── Direcciones base (RM0008, mapa de memoria) ──── */
 #define FLASH_BASE   0x40022000UL
 #define RCC_BASE     0x40021000UL
 
@@ -90,7 +107,7 @@ typedef struct {
 #define ADC1_BASE    0x40012400UL  
 
 
-/* ─── Punteros a periféricos ─────────────────────────────────────────────── */
+/* ─── Punteros a periféricos ─── */
 #define FLASH   ((FLASH_TypeDef  *) FLASH_BASE )
 #define RCC     ((RCC_TypeDef    *) RCC_BASE   )
 
@@ -99,11 +116,18 @@ typedef struct {
 #define GPIOC   ((GPIO_TypeDef   *) GPIOC_BASE )
 
 #define USART1  ((USART_TypeDef  *) USART1_BASE)
-#define USART2  ((USART_TypeDef  *) USART1_BASE)
+#define USART2  ((USART_TypeDef  *) USART2_BASE)
 
 #define ADC1    ((ADC_TypeDef    *) ADC1_BASE  )
 
-/* ─── Prototipos ─────────────────────────────────────────────────────────── */
+/* ─── Parte del NVIC ─── */
+
+#define NVIC_BASE 0xE000E100UL
+#define NVIC      ((NVIC_TypeDef *) NVIC_BASE)
+
+#define TIM4_IRQN 30U
+
+/* ─── Prototipos ─── */
 void USER_SystemClock_Config(void);
 void USER_GPIO_Init(void); 
 

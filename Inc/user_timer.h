@@ -23,12 +23,15 @@ typedef struct {
     volatile uint32_t PSC;
     volatile uint32_t ARR;
     volatile uint32_t RESERVED;   // 0x30 — padding (no existe en TIM2)
-    volatile uint32_t CCR1;       // 0x34 — duty cycle canal 1
+    volatile uint32_t CCR1;       // 0x34 — duty cycle canal 14
+    volatile uint32_t CCR2;       
+    volatile uint32_t CCR3;
+    volatile uint32_t CCR4;
 } TIM_TypeDef;
 
 /* ── Dirección base y puntero ── */
-#define TIM2_BASE   0x40000000UL // sirve para lo de printf
-#define TIM3_BASE   0x40000400UL // sirve para lo de las funciones de delay
+#define TIM2_BASE   0x40000000UL // sirve para lo de las funciones de delay del LCD
+#define TIM3_BASE   0x40000400UL // sirve para el ADC y PWM
 #define TIM4_BASE   0x40000800UL // sirve para el timer dedicado de 40 ms del modelo
 
 #define TIM2         ((TIM_TypeDef *) TIM2_BASE)
@@ -59,10 +62,10 @@ typedef struct {
 
 // TIM CCMR1 — modo y preload CH1
 #define TIM_CCMR1_OC1M_PWM1   ( 0x6UL << 4U )   // OC1M = 110b
-#define TIM_CCMR1_OC2PE       ( 0x1UL << 3U )   // preload CCR1
+#define TIM_CCMR1_OC1PE       ( 0x1UL << 3U )   // preload CCR1
 
 // TIM CCMR1 — modo y preload CH2
-#define TIM_CCMR1_OC1M_PWM1   ( 0x6UL << 12U )   // OC1M = 110b
+#define TIM_CCMR1_OC2M_PWM1   ( 0x6UL << 12U )   // OC1M = 110b
 #define TIM_CCMR1_OC2PE       ( 0x1UL << 11U )   // preload CCR1
 
 // TIM CCMR1 — modo y preload CH3
@@ -87,7 +90,11 @@ void USER_TIM_Delay_1ms(void);
 
 // para el timer del modelo
 void USER_TIM4_Init(void);
-void TIM4_IRQHandler(void); // para el boton
+
+// TIM3 para el PWM de los LEDs
+void USER_TIM3_PWM_Init(void);
+void USER_TIM3_PWM_SetSpeed(real_T vehicleSpeed);
+
 
 
 #endif /* USER_TIMER_H_ */

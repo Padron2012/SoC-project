@@ -41,6 +41,8 @@ void USER_TIM2_Delay_40ms(){
     TIM2->SR  = TIM2->SR & ~TIM_SR_UIF;
 }
 
+
+// Hacemos todas las funciones para el timer4
 void USER_TIM_Delay_4_1ms(void) {
 
     // 1. Reloj TIM2 
@@ -103,6 +105,80 @@ void USER_TIM_Delay_53us(void){
     TIM2->SR  = TIM2->SR & ~TIM_SR_UIF;
 }
 
+// Hacemos todas las funciones para el timer3
+
+void USER_TIM3_PWM_Init(void){
+
+    // Inicializamos el reloj del timer 3
+    RCC->APB1ENR = RCC->APB1ENR | (0x1UL << 0U);
+
+    // Aseguramos que el contador este parado
+    TIM3->CR1 = TIM3->CR1 & ~TIM_CR1_CEN;
+    
+    TIM3->PSC = TIMER_PSC; //64
+
+    TIM3->ARR = 999U;
+
+    // Duties cycles en 0's
+    TIM3->CCR1 = 0U; // LED 1
+    TIM3->CCR2 = 0U; // LED 2
+    TIM3->CCR3 = 0U; // LED 3
+    TIM3->CCR4 = 0U; // LED 4
+
+    // Modo PWM en canales 1 y 2
+
+    TIM3->CCMR1 |= TIM_CCMR1_OC1M_PWM1 | TIM_CCMR1_OC1PE;
+    TIM3->CCMR1 |= TIM_CCMR1_OC2M_PWM1 | TIM_CCMR1_OC2PE;
+
+    // Modo PWM en canales 3 y 4
+    TIM3->CCMR2 |= TIM_CCMR2_OC3M_PWM1 | TIM_CCMR2_OC3PE;
+    TIM3->CCMR2 |= TIM_CCMR2_OC4M_PWM1 | TIM_CCMR2_OC4PE;
+
+    // Habilitamos las salidas d todos los canales
+    TIM3->CCER = TIM3->CCER | TIM_CCER_CC1E | TIM_CCER_CC2E | TIM_CCER_CC3E | TIM_CCER_CC4E;
+
+    // Auto Reload Pre load
+    TIM3->CR1 |= TIM_CR1_ARPE;
+
+    // Cargamos valores
+    TIM3->EGR |= TIM_EGR_UG;
+
+    // Arranca
+    TIM3->CR1 |= TIM_CR1_CEN;
+
+}
+
+void USER_TIM3_PWM_SetSpeed(real_T vehicleSpeed) {
+
+    // velocidad maxima del modelo es ~100 km/h
+    // cada LED se enciende cada 25 km/h
+    uint32_t duty = (uint32_t)(vehicleSpeed * 10U);  // escalar a 0-1000
+    if (duty > 999U) duty = 999U;
+
+    if (vehicleSpeed >= 75.0) {
+        // todos prendidos
+        TIM3->CCR1 = duty;
+        TIM3->CCR2 = duty;
+        TIM3->CCR3 = duty;
+        TIM3->CCR4 = duty;
+    } else if (vehicleSpeed >= 50.0) {
+        TIM3->CCR1 = duty;
+        TIM3->CCR2 = duty;
+        TIM3->CCR3 = duty;
+        TIM3->CCR4 = 0U;
+    } else if (vehicleSpeed >= 25.0) {
+        TIM3->CCR1 = duty;
+        TIM3->CCR2 = duty;
+        TIM3->CCR3 = 0U;
+        TIM3->CCR4 = 0U;
+    } else {
+        TIM3->CCR1 = duty;
+        TIM3->CCR2 = 0U;
+        TIM3->CCR3 = 0U;
+        TIM3->CCR4 = 0U;
+    }
+}
+
 //aqui esta la funcion que necesita el modelo de 40 ms con TIM4
 
 void USER_TIM4_Init(void){
@@ -129,20 +205,34 @@ void USER_TIM4_Init(void){
 
     // 8. Arrancar 
     TIM4->CR1 = TIM4->CR1 | TIM_CR1_CEN;
+
+    // 9. Habilitar interrupción TIM4 
+    NVIC->ISER[0] = (0x1UL << 30U);
+
 }
 
 void TIM4_IRQHandler(void){
+
     if(TIM4 -> SR & TIM_SR_UIF){  // si el flag esta activo (pasaron los 40 ms)
         TIM4-> SR = TIM4-> SR & ~TIM_SR_UIF;
+
+        // leemos el boton
         if(GPIOC -> IDR & (0x1UL << 13U)){
             EngTrModel_U.BrakeTorque = 80.0; // cuando el boton este preisonado el valor se puede cambiar dependiendo de que tan fuerte frena
         } else{
             EngTrModel_U.BrakeTorque = 0.0;  // cuando el boton no este presionado pues no frena 🧠
         }
     }
+    
+    // Leemos el potenciómetro
+    uint16_t adc = USER_ADC1_Read();
+    EngTrModel_U.Throttle = (double)adc / 4095.0;
 
-    //corremos el modelo
+    // corremos el modelo
     EngTrModel_step();
+
+    // Actualizar PWM de los 4 LEDs según velocidad del vehículo 
+    USER_TIM3_PWM_SetSpeed(EngTrModel_Y.VehicleSpeed);
 
     // actualizar LCD
     LCD_Set_Cursor(1, 1);
@@ -156,7 +246,6 @@ void TIM4_IRQHandler(void){
     LCD_Set_Cursor(2, 9);
     LCD_Put_Str("GEAR:");
     LCD_Put_Num((int16_t)EngTrModel_Y.Gear); // actualizamos el cambio de marcha
-
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
