@@ -32,108 +32,108 @@ void USER_GPIO_Init(void) {
 // ── GPIOA ──
 
     // reloj GPIOA
-    RCC->APB2ENR |= (0x1UL << 2U);   
+    RCC->APB2ENR = RCC->APB2ENR | (0x1UL << 2U);   
 
     // PA0 → Input analógico (ADC)
-    GPIOA->CRL &= ~(0xFUL << 0U);    // limpiar PA0 → 0000 = analog input
+    GPIOA->CRL = GPIOA->CRL & ~(0xFUL << 0U);    // limpiar PA0 → 0000 = analog input
 
     // PA2 → USART2 TX → AF Push-Pull 2MHz → 1010
-    GPIOA->CRL &= ~(0xFUL <<  8U);
-    GPIOA->CRL |=  (0x1UL << 11U) | (0x1UL <<  9U);
+    GPIOA->CRL = GPIOA->CRL & ~(0xFUL <<  8U);
+    GPIOA->CRL = GPIOA->CRL | (0x1UL << 11U) | (0x1UL <<  9U);
 
     // PA3 → USART2 RX → Input Floating → 0100
-    GPIOA->CRL &= ~(0xFUL << 12U);
-    GPIOA->CRL |=  (0x1UL << 14U);
+    GPIOA->CRL = GPIOA->CRL & ~(0xFUL << 12U);
+    GPIOA->CRL = GPIOA->CRL | (0x1UL << 14U);
 
     // PA6 → TIM3_CH1 → AF Push-Pull 2MHz → 1010
-    GPIOA->CRL &= ~(0xFUL << 24U);
-    GPIOA->CRL |=  (0x1UL << 27U) | (0x1UL << 25U);
+    GPIOA->CRL = GPIOA->CRL & ~(0xFUL << 24U);
+    GPIOA->CRL = GPIOA->CRL |  (0x1UL << 27U) | (0x1UL << 25U);
 
     // PA7 → TIM3_CH2 → AF Push-Pull 2MHz → 1010
-    GPIOA->CRL &= ~(0xFUL << 28U);
-    GPIOA->CRL |=  (0x1UL << 31U) | (0x1UL << 29U);
+    GPIOA->CRL = GPIOA->CRL & ~(0xFUL << 28U);
+    GPIOA->CRL = GPIOA->CRL |  (0x1UL << 31U) | (0x1UL << 29U);
 
     // PA9 → USART1 TX → AF Push-Pull 2MHz → 1010
-    GPIOA->CRH &= ~(0xFUL <<  4U);
+    GPIOA->CRH = GPIOA->CRH & ~(0xFUL <<  4U);
     GPIOA->CRH |=  (0x1UL <<  7U) | (0x1UL <<  5U);
 
     // PA10 → USART1 RX → Input Floating → 0100
-    GPIOA->CRH &= ~(0xFUL <<  8U);
-    GPIOA->CRH |=  (0x1UL << 10U);
+    GPIOA->CRH = GPIOA->CRH & ~(0xFUL <<  8U);
+    GPIOA->CRH = GPIOA->CRH | (0x1UL << 10U);
 
 // ── GPIOB ──────────────────────────────────────────────────────────────
-    RCC->APB2ENR |= (0x1UL << 3U);   // reloj GPIOB
+    RCC->APB2ENR = RCC->APB2ENR | (0x1UL << 3U);   // reloj GPIOB
 
     // PB0 → TIM3_CH3 → AF Push-Pull 2MHz → 1010
-    GPIOB->CRL &= ~(0xFUL <<  0U);
-    GPIOB->CRL |=  (0x1UL <<  3U) | (0x1UL <<  1U);
+    GPIOB->CRL = GPIOB->CRL & ~(0xFUL <<  0U);
+    GPIOB->CRL = GPIOB->CRL | (0x1UL <<  3U) | (0x1UL <<  1U);
 
     // PB1 → TIM3_CH4 → AF Push-Pull 2MHz → 1010
-    GPIOB->CRL &= ~(0xFUL <<  4U);
-    GPIOB->CRL |=  (0x1UL <<  7U) | (0x1UL <<  5U);
+    GPIOB->CRL = GPIOB->CRL & ~(0xFUL <<  4U);
+    GPIOB->CRL = GPIOB->CRL | (0x1UL <<  7U) | (0x1UL <<  5U);
 
 // ── GPIOC ──────────────────────────────────────────────────────────────
-    RCC->APB2ENR |= (0x1UL << 4U);   // reloj GPIOC
+    RCC->APB2ENR = RCC->APB2ENR | (0x1UL << 4U);   // reloj GPIOC
 
-    // PC6 → LCD RS → Output Push-Pull 2MHz → 0010
-    GPIOC->CRL &= ~(0xFUL << 24U);
-    GPIOC->CRL |=  (0x1UL << 25U);
+    // PC6 =  LCD RS → Output Push-Pull 2MHz → 0010
+    GPIOC->CRL = GPIOC->CRL & ~(0xFUL << 24U);
+    GPIOC->CRL = GPIOC->CRL | (0x1UL << 25U);
 
-    // PC7 → LCD RW → Output Push-Pull 2MHz → 0010
-    GPIOC->CRL &= ~(0xFUL << 28U);
-    GPIOC->CRL |=  (0x1UL << 29U);
+    // PC7 = LCD RW → Output Push-Pull 2MHz → 0010
+    GPIOC->CRL = GPIOC->CRL & ~(0xFUL << 28U);
+    GPIOC->CRL = GPIOC->CRL | (0x1UL << 29U);
 
-    // PC8 → LCD EN → Output Push-Pull 2MHz → 0010
-    GPIOC->CRH &= ~(0xFUL <<  0U);
-    GPIOC->CRH |=  (0x1UL <<  1U);
+    // PC8 = LCD EN → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH = GPIOC->CRH & ~(0xFUL <<  0U);
+    GPIOC->CRH = GPIOC->CRH | (0x1UL <<  1U);
 
-    // PC9 → LCD D4 → Output Push-Pull 2MHz → 0010
-    GPIOC->CRH &= ~(0xFUL <<  4U);
-    GPIOC->CRH |=  (0x1UL <<  5U);
+    // PC9 = LCD D4 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH = GPIOC->CRH & ~(0xFUL <<  4U);
+    GPIOC->CRH = GPIOC->CRH | (0x1UL <<  5U);
 
-    // PC10 → LCD D5 → Output Push-Pull 2MHz → 0010
-    GPIOC->CRH &= ~(0xFUL <<  8U);
-    GPIOC->CRH |=  (0x1UL <<  9U);
+    // PC10 = LCD D5 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH = GPIOC->CRH & ~(0xFUL <<  8U);
+    GPIOC->CRH = GPIOC->CRH | (0x1UL <<  9U);
 
-    // PC11 → LCD D6 → Output Push-Pull 2MHz → 0010
-    GPIOC->CRH &= ~(0xFUL << 12U);
-    GPIOC->CRH |=  (0x1UL << 13U);
+    // PC11 = LCD D6 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH = GPIOC->CRH & ~(0xFUL << 12U);
+    GPIOC->CRH = GPIOC->CRH | (0x1UL << 13U);
 
-    // PC12 → LCD D7 → Output Push-Pull 2MHz → 0010
-    GPIOC->CRH &= ~(0xFUL << 16U);
-    GPIOC->CRH |=  (0x1UL << 17U);
+    // PC12 = LCD D7 → Output Push-Pull 2MHz → 0010
+    GPIOC->CRH = GPIOC->CRH & ~(0xFUL << 16U);
+    GPIOC->CRH = GPIOC->CRH | (0x1UL << 17U);
 
-    // PC13 → Botón freno → Input Pull-up → 1000
-    GPIOC->CRH &= ~(0xFUL << 20U);
-    GPIOC->CRH |=  (0x1UL << 23U);
-    GPIOC->ODR |=  (0x1UL << 13U);   // activar pull-up
+    // PC13 → Botón freno → Input Pull-down → 1000
+    GPIOC->CRH = GPIOC->CRH & ~(0xFUL << 20U);
+    GPIOC->CRH = GPIOC->CRH | (0x1UL << 23U);
+    GPIOC->ODR = GPIOC->CRH & ~(0x1UL << 13U);   // activar pull-down
 }
 
 
 void USER_SystemClock_Config(void) {
 
     /* 1. Flash latency: 2 wait states */
-    FLASH->ACR &= ~(0x7UL << 0U);
-    FLASH->ACR |=  (0x2UL << 0U);
+    FLASH->ACR = FLASH->ACR & ~(0x7UL << 0U);
+    FLASH->ACR = FLASH->ACR | (0x2UL << 0U);
 
     /* 2. Limpiar fuente PLL, APB2, APB1, multiplicador */
-    RCC->CFGR &= ~(0x1UL << 16U)   /* PLLSRC */
+    RCC->CFGR = RCC->CFGR & ~(0x1UL << 16U)   /* PLLSRC */
               &  ~(0x7UL << 11U)   /* PPRE2  */
               &  ~(0x7UL <<  8U)   /* PPRE1  */
               &  ~(0xFUL << 18U);  /* PLLMUL */
 
     /* 3. PLL × 16: PLLMUL = 1111b (bits [21:18]) */
-    RCC->CFGR |= (0xFUL << 18U);
+    RCC->CFGR = RCC->CFGR | (0xFUL << 18U);
 
     /* 4. APB1 / 2: PPRE1 = 100b (bits [10:8]) */
-    RCC->CFGR |= (0x4UL << 8U);
+    RCC->CFGR = RCC->CFGR | (0x4UL << 8U);
 
     /* 5. Encender PLL y esperar listo */
-    RCC->CR |= (0x1UL << 24U);
+    RCC->CR = RCC->CR | (0x1UL << 24U);
     while (!(RCC->CR & (0x1UL << 25U)));
 
     /* 6. Seleccionar PLL como SYSCLK */
-    RCC->CFGR &= ~(0x3UL << 0U);
-    RCC->CFGR |=  (0x2UL << 0U);
+    RCC->CFGR = RCC->CFGR & ~(0x3UL << 0U);
+    RCC->CFGR = RCC->CFGR | (0x2UL << 0U);
     while ((RCC->CFGR & (0x3UL << 2U)) != (0x2UL << 2U));
 }

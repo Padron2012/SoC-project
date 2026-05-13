@@ -77,15 +77,17 @@ typedef struct {
 #define TIMER_PSC    63U    // 64 MHz / 64 = 1 MHz tick
 
 
-
+// para los timers del lcd
 void USER_TIM2_Delay_40ms(void);
 void USER_TIM_Delay_4_1ms(void);
 void USER_TIM_Delay_53us(void);
 void USER_TIM_Delay_100us(void);
 void USER_TIM_Delay_10us(void);
 void USER_TIM_Delay_1ms(void);
-void USER_TIM4_Init(void);
 
+// para el timer del modelo
+void USER_TIM4_Init(void);
+void TIM4_IRQHandler(void); // para el boton
 
 
 #endif /* USER_TIMER_H_ */
