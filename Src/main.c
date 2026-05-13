@@ -61,7 +61,7 @@ void USER_GPIO_Init(void) {
     GPIOA->CRH = GPIOA->CRH & ~(0xFUL <<  8U);
     GPIOA->CRH = GPIOA->CRH | (0x1UL << 10U);
 
-// ── GPIOB ──────────────────────────────────────────────────────────────
+// ── GPIOB ──
     RCC->APB2ENR = RCC->APB2ENR | (0x1UL << 3U);   // reloj GPIOB
 
     // PB0 → TIM3_CH3 → AF Push-Pull 2MHz → 1010
@@ -72,7 +72,7 @@ void USER_GPIO_Init(void) {
     GPIOB->CRL = GPIOB->CRL & ~(0xFUL <<  4U);
     GPIOB->CRL = GPIOB->CRL | (0x1UL <<  7U) | (0x1UL <<  5U);
 
-// ── GPIOC ──────────────────────────────────────────────────────────────
+// ── GPIOC ──
     RCC->APB2ENR = RCC->APB2ENR | (0x1UL << 4U);   // reloj GPIOC
 
     // PC6 =  LCD RS → Output Push-Pull 2MHz → 0010
