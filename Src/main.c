@@ -18,9 +18,12 @@
 int main(void){
 
     USER_SystemClock_Config();   // Configuración del reloj del sistema
-    USER_GPIO_Init();              // Configuración de los GPIOs
-    USER_USART1_Init();            // Configuración de la UART1
-    EngTrModel_Init();             // Configuración del modelo de transmisión
+    USER_GPIO_Init();            // Configuración de los GPIOs
+    USER_USART1_Init();          // Configuración de la UART1
+    USER_ADC1_Init();            // Configuración para la conversion ADC
+    USER_TIM4_Init();            // Timer para el modelo
+    LCD_Init();                  // Inicializamos el LCD   
+    EngTrModel_Init();           // Configuración del modelo de transmisión
 
     for(;;){
 

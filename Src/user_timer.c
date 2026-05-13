@@ -140,6 +140,23 @@ void TIM4_IRQHandler(void){
             EngTrModel_U.BrakeTorque = 0.0;  // cuando el boton no este presionado pues no frena 🧠
         }
     }
+
+    //corremos el modelo
+    EngTrModel_step();
+
+    // actualizar LCD
+    LCD_Set_Cursor(1, 1);
+    LCD_Put_Str("RPM:");
+    LCD_Put_Num((int16_t)EngTrModel_Y.EngineSpeed);  // actualizamos velocidad del motor
+
+    LCD_Set_Cursor(2, 1);
+    LCD_Put_Str("VEL:");
+    LCD_Put_Num((int16_t)EngTrModel_Y.VehicleSpeed); // actualizamos velocidad del tractor
+
+    LCD_Set_Cursor(2, 9);
+    LCD_Put_Str("GEAR:");
+    LCD_Put_Num((int16_t)EngTrModel_Y.Gear); // actualizamos el cambio de marcha
+
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
