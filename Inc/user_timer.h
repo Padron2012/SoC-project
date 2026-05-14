@@ -7,6 +7,7 @@
 #define USER_TIMER_H_
 
 #include <stdint.h>
+#include "rtwtypes.h"
 
 /* ─── Estructura de registros TIM2 (general, sin RCR ni BDTR) ─────────── */
 typedef struct {

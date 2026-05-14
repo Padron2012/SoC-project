@@ -21,7 +21,7 @@
 #
 
 # Core project settings
-project("ACTIVIDADSI")
+project("Avance2proto")
 enable_language(C CXX ASM)
 message("Build type: " ${CMAKE_BUILD_TYPE})
 
@@ -41,21 +41,20 @@ set(cpu_PARAMS
 )
 
 # Sources
+# Sources
 set(sources_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/main.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/user_uart.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/user_timer.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Src/user_adc.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Src/user_ADC.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/lcd.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Src/syscall.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Src/sysmem.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/EngTrModel.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/EngTrModel_data.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Src/rt_nonfinite.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/rtGetInf.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Src/rtGetNaN.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Src/rt_nonfinite.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/Src/startup_stm32f103xx.S
 )
+
 
 # Include directories for all compilers
 set(include_DIRS
@@ -124,7 +123,8 @@ target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # Add linked libraries
-target_link_libraries(${CMAKE_PROJECT_NAME} ${link_LIBS})
+#target_link_libraries(${CMAKE_PROJECT_NAME} ${link_LIBS})
+target_link_libraries(${CMAKE_PROJECT_NAME} ${link_LIBS} m)
 
 # Compiler options
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE

@@ -7,6 +7,10 @@
 #include "main.h"
 #include "user_timer.h"
 #include "EngTrModel.h"
+#include "rtwtypes.h"
+#include "stdio.h"
+#include "lcd.h"
+#include "user_uart.h"
 
 
 // de lineas a 12 a 103 son funciones con el TIM2 para el LCD
@@ -195,8 +199,9 @@ void USER_TIM4_Init(void){
     TIM4->ARR = 39999U;
 
     // 5. Limpiar flag UIF
-    TIM4->SR = TIM2->SR & ~TIM_SR_UIF;
-
+    TIM4->SR = TIM4->SR & ~TIM_SR_UIF;
+    //TIM4->SR = TIM4->SR & ~TIM_SR_UIF;
+    
     // 6. Habilitar interrupción por overflow 
     TIM4->DIER = TIM4->DIER | TIM_DIER_UIE;
 
@@ -212,40 +217,128 @@ void USER_TIM4_Init(void){
 }
 
 void TIM4_IRQHandler(void){
+    // Variable estática para contar cuántas veces entra a la interrupción
+    static uint8_t uart_counter = 0; 
 
-    if(TIM4 -> SR & TIM_SR_UIF){  // si el flag esta activo (pasaron los 40 ms)
+    if(TIM4 -> SR & TIM_SR_UIF){  
         TIM4-> SR = TIM4-> SR & ~TIM_SR_UIF;
 
-        // leemos el boton
+        // --- Lectura de Freno ---
         if(GPIOC -> IDR & (0x1UL << 13U)){
-            EngTrModel_U.BrakeTorque = 80.0; // cuando el boton este preisonado el valor se puede cambiar dependiendo de que tan fuerte frena
-        } else{
-            EngTrModel_U.BrakeTorque = 0.0;  // cuando el boton no este presionado pues no frena 🧠
+            EngTrModel_U.BrakeTorque = 80.0;
+        } else {
+            EngTrModel_U.BrakeTorque = 0.0;
         }
     }
     
-    // Leemos el potenciómetro
+    // --- Lectura de Acelerador ---
     uint16_t adc = USER_ADC1_Read();
     EngTrModel_U.Throttle = (double)adc / 4095.0;
 
-    // corremos el modelo
+    // --- Ejecución del Modelo Físico ---
     EngTrModel_step();
 
-    // Actualizar PWM de los 4 LEDs según velocidad del vehículo 
+    // --- Actualización de Salidas (PWM y LCD) ---
     USER_TIM3_PWM_SetSpeed(EngTrModel_Y.VehicleSpeed);
-
-    // actualizar LCD
+    
     LCD_Set_Cursor(1, 1);
     LCD_Put_Str("RPM:");
-    LCD_Put_Num((int16_t)EngTrModel_Y.EngineSpeed);  // actualizamos velocidad del motor
+    LCD_Put_Num((int16_t)EngTrModel_Y.EngineSpeed);  
 
     LCD_Set_Cursor(2, 1);
     LCD_Put_Str("VEL:");
-    LCD_Put_Num((int16_t)EngTrModel_Y.VehicleSpeed); // actualizamos velocidad del tractor
+    LCD_Put_Num((int16_t)EngTrModel_Y.VehicleSpeed); 
 
     LCD_Set_Cursor(2, 9);
     LCD_Put_Str("GEAR:");
-    LCD_Put_Num((int16_t)EngTrModel_Y.Gear); // actualizamos el cambio de marcha
+    LCD_Put_Num((int16_t)EngTrModel_Y.Gear);
+
+    // --- NUEVO: Transmisión UART hacia la ESP8266 ---
+    uart_counter++;
+    if (uart_counter >= 25) {  // 25 ciclos * 40ms = 1000ms = 1 segundo
+        uart_counter = 0;
+        
+        char buffer_tx[64];
+        // Formatear estrictamente como lo pide tu Arduino: "RPM:1500,VEL:12.3,GEAR:2\n"
+        sprintf(buffer_tx, "RPM:%d,VEL:%.1f,GEAR:%d\n",
+                (int)EngTrModel_Y.EngineSpeed,
+                EngTrModel_Y.VehicleSpeed,
+                (int)EngTrModel_Y.Gear);
+                
+        USER_USART2_SendString(buffer_tx); // Enviar por PA2 a la ESP8266
+    }
+}
+
+
+
+
+
+
+
+
+
+
+void USER_TIM_Delay_100us(void){
+    // 1. Reloj TIM2
+    RCC->APB1ENR = RCC->APB1ENR | (0x1UL << 0U);
+    // 2. Asegurar que contador esta parado 
+    TIM2->CR1 = TIM2->CR1 & ~TIM_CR1_CEN;
+    TIM2->PSC = TIMER_PSC;   // 63
+    // 4. ARR a 100 ticks = 100 us 
+    TIM2->ARR = 100;
+    // 5. Limpiar flag UIF
+    TIM2->SR = TIM2->SR & ~TIM_SR_UIF;
+    // 6. Generar evento de actualización
+    TIM2->EGR = TIM2->EGR | TIM_EGR_UG;
+    // 7. Arrancar el contador
+    TIM2->CR1 = TIM2->CR1 | TIM_CR1_CEN;
+    // 8. Esperar desborde
+    while (!(TIM2->SR & TIM_SR_UIF));
+    // 9. Parar y limpiar
+    TIM2->CR1 = TIM2->CR1 & ~TIM_CR1_CEN;
+    TIM2->SR  = TIM2->SR & ~TIM_SR_UIF;
+}
+
+void USER_TIM_Delay_10us(void){
+    // 1. Reloj TIM2
+    RCC->APB1ENR = RCC->APB1ENR | (0x1UL << 0U);
+    // 2. Asegurar que contador esta parado 
+    TIM2->CR1 = TIM2->CR1 & ~TIM_CR1_CEN;
+    TIM2->PSC = TIMER_PSC;   // 63
+    // 4. ARR a 10 ticks = 10 us 
+    TIM2->ARR = 10;
+    // 5. Limpiar flag UIF
+    TIM2->SR = TIM2->SR & ~TIM_SR_UIF;
+    // 6. Generar evento de actualización
+    TIM2->EGR = TIM2->EGR | TIM_EGR_UG;
+    // 7. Arrancar el contador
+    TIM2->CR1 = TIM2->CR1 | TIM_CR1_CEN;
+    // 8. Esperar desborde
+    while (!(TIM2->SR & TIM_SR_UIF));
+    // 9. Parar y limpiar
+    TIM2->CR1 = TIM2->CR1 & ~TIM_CR1_CEN;
+    TIM2->SR  = TIM2->SR & ~TIM_SR_UIF;
+}
+
+void USER_TIM_Delay_1ms(void){
+    // 1. Reloj TIM2
+    RCC->APB1ENR = RCC->APB1ENR | (0x1UL << 0U);
+    // 2. Asegurar que contador esta parado 
+    TIM2->CR1 = TIM2->CR1 & ~TIM_CR1_CEN;
+    TIM2->PSC = TIMER_PSC;   // 63
+    // 4. ARR a 1000 ticks = 1 ms 
+    TIM2->ARR = 1000;
+    // 5. Limpiar flag UIF
+    TIM2->SR = TIM2->SR & ~TIM_SR_UIF;
+    // 6. Generar evento de actualización
+    TIM2->EGR = TIM2->EGR | TIM_EGR_UG;
+    // 7. Arrancar el contador
+    TIM2->CR1 = TIM2->CR1 | TIM_CR1_CEN;
+    // 8. Esperar desborde
+    while (!(TIM2->SR & TIM_SR_UIF));
+    // 9. Parar y limpiar
+    TIM2->CR1 = TIM2->CR1 & ~TIM_CR1_CEN;
+    TIM2->SR  = TIM2->SR & ~TIM_SR_UIF;
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
