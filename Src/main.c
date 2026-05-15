@@ -25,7 +25,7 @@ int main(void){
     USER_TIM3_PWM_Init();      // 7. PWM para los 4 LEDs
     USER_TIM4_Init();            // Timer para el modelo
     LCD_Init();                  // Inicializamos el LCD   
-    EngTrModel_Init();           // Configuración del modelo de transmisión
+    EngTrModel_initialize();           // Configuración del modelo de transmisión
 
     for(;;){
 
@@ -111,7 +111,8 @@ void USER_GPIO_Init(void) {
     // PC13 → Botón freno → Input Pull-down → 1000
     GPIOC->CRH = GPIOC->CRH & ~(0xFUL << 20U);
     GPIOC->CRH = GPIOC->CRH | (0x1UL << 23U);
-    GPIOC->ODR = GPIOC->CRH & ~(0x1UL << 13U);   // activar pull-down
+    //GPIOC->ODR = GPIOC->CRH & ~(0x1UL << 13U);   // activar pull-down
+    GPIOC->ODR |= (0x1UL << 13U);   // pull-up activado para PC13
 }
 
 

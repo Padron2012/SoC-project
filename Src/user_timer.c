@@ -114,7 +114,8 @@ void USER_TIM_Delay_53us(void){
 void USER_TIM3_PWM_Init(void){
 
     // Inicializamos el reloj del timer 3
-    RCC->APB1ENR = RCC->APB1ENR | (0x1UL << 0U);
+    //RCC->APB1ENR = RCC->APB1ENR | (0x1UL << 0U);
+    RCC->APB1ENR = RCC->APB1ENR | (0x1UL << 1U);  // bit 1 = TIM3
 
     // Aseguramos que el contador este parado
     TIM3->CR1 = TIM3->CR1 & ~TIM_CR1_CEN;
@@ -224,7 +225,7 @@ void TIM4_IRQHandler(void){
         TIM4-> SR = TIM4-> SR & ~TIM_SR_UIF;
 
         // --- Lectura de Freno ---
-        if(GPIOC -> IDR & (0x1UL << 13U)){
+        if(!(GPIOC -> IDR & (0x1UL << 13U))){  // LOW = presionado = frenar
             EngTrModel_U.BrakeTorque = 80.0;
         } else {
             EngTrModel_U.BrakeTorque = 0.0;
@@ -233,7 +234,9 @@ void TIM4_IRQHandler(void){
     
     // --- Lectura de Acelerador ---
     uint16_t adc = USER_ADC1_Read();
-    EngTrModel_U.Throttle = (double)adc / 4095.0;
+    //EngTrModel_U.Throttle = (double)adc / 4095.0;
+    EngTrModel_U.Throttle = 1.5 + ((double)adc / 4095.0) * 98.5;
+
 
     // --- Ejecución del Modelo Físico ---
     EngTrModel_step();
