@@ -22,6 +22,7 @@ int main(void){
     USER_USART1_Init();          // Configuración de la UART1
     USER_USART2_Init();          // Configuración de la UART2
     USER_ADC1_Init();            // Configuración para la conversion ADC
+    USER_TIM3_PWM_Init();      // 7. PWM para los 4 LEDs
     USER_TIM4_Init();            // Timer para el modelo
     LCD_Init();                  // Inicializamos el LCD   
     EngTrModel_Init();           // Configuración del modelo de transmisión
