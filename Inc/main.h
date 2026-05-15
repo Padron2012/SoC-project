@@ -105,7 +105,7 @@ typedef struct {
 #define USART2_BASE  0x40004400UL   // USART2 para la esp6288
 
 #define ADC1_BASE    0x40012400UL  
-
+#define ADC2_BASE    0x40012800UL
 
 /* ─── Punteros a periféricos ─── */
 #define FLASH   ((FLASH_TypeDef  *) FLASH_BASE )
@@ -119,6 +119,7 @@ typedef struct {
 #define USART2  ((USART_TypeDef  *) USART2_BASE)
 
 #define ADC1    ((ADC_TypeDef    *) ADC1_BASE  )
+#define ADC2    ((ADC_TypeDef    *) ADC2_BASE  )
 
 /* ─── Parte del NVIC ─── */
 
@@ -134,5 +135,7 @@ void USER_GPIO_Init(void);
 void USER_USART2_Init(void); // configura USART2 para tX/RX con el ESP8266. 
 void USER_ADC1_Init(void);
 uint16_t USER_ADC1_Read(void);
+void USER_ADC2_Init(void);
+uint16_t USER_ADC2_Read(void);
 
 #endif /* MAIN_H_ */

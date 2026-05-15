@@ -26,7 +26,7 @@ void USER_TIM2_Delay_40ms(){
     TIM2->PSC = TIMER_PSC;   // 63
 
     // 4. ARR a 40,000 ticks = 40 ms 
-    TIM2->ARR = 399U;   // 10 kHz / 400 = 25 Hz → 40 ms period
+    TIM2->ARR = 39999U;   // 10 kHz / 400 = 25 Hz → 40 ms period
 
     // 5. Limpiar flag UIF */
     TIM2->SR = TIM2->SR & ~TIM_SR_UIF;
@@ -218,67 +218,53 @@ void USER_TIM4_Init(void){
 }
 
 void TIM4_IRQHandler(void){
-    // Variable estática para contar cuántas veces entra a la interrupción
     static uint8_t uart_counter = 0; 
 
-    if(TIM4 -> SR & TIM_SR_UIF){  
-        TIM4-> SR = TIM4-> SR & ~TIM_SR_UIF;
+    if(TIM4->SR & TIM_SR_UIF){  
+        TIM4->SR = TIM4->SR & ~TIM_SR_UIF;
 
-        // --- Lectura de Freno ---
-        if(!(GPIOC -> IDR & (0x1UL << 13U))){  // LOW = presionado = frenar
+        // Freno
+        if(!(GPIOC->IDR & (0x1UL << 13U))){
             EngTrModel_U.BrakeTorque = 80.0;
         } else {
             EngTrModel_U.BrakeTorque = 0.0;
         }
-    }
     
-    // --- Lectura de Acelerador ---
-    uint16_t adc = USER_ADC1_Read();
-    //EngTrModel_U.Throttle = (double)adc / 4095.0;
-    EngTrModel_U.Throttle = 1.5 + ((double)adc / 4095.0) * 98.5;
+        // Acelerador
+        uint16_t adc = USER_ADC1_Read();
+        EngTrModel_U.Throttle = (double)adc / 4095.0;
 
+        // Modelo
+        EngTrModel_step();
 
-    // --- Ejecución del Modelo Físico ---
-    EngTrModel_step();
-
-    // --- Actualización de Salidas (PWM y LCD) ---
-    USER_TIM3_PWM_SetSpeed(EngTrModel_Y.VehicleSpeed);
-    
-    LCD_Set_Cursor(1, 1);
-    LCD_Put_Str("RPM:");
-    LCD_Put_Num((int16_t)EngTrModel_Y.EngineSpeed);  
-
-    LCD_Set_Cursor(2, 1);
-    LCD_Put_Str("VEL:");
-    LCD_Put_Num((int16_t)EngTrModel_Y.VehicleSpeed); 
-
-    LCD_Set_Cursor(2, 9);
-    LCD_Put_Str("GEAR:");
-    LCD_Put_Num((int16_t)EngTrModel_Y.Gear);
-
-    // --- NUEVO: Transmisión UART hacia la ESP8266 ---
-    uart_counter++;
-    if (uart_counter >= 25) {  // 25 ciclos * 40ms = 1000ms = 1 segundo
-        uart_counter = 0;
+        // PWM
+        USER_TIM3_PWM_SetSpeed(EngTrModel_Y.VehicleSpeed);
         
-        char buffer_tx[64];
-        // Formatear estrictamente como lo pide tu Arduino: "RPM:1500,VEL:12.3,GEAR:2\n"
-        sprintf(buffer_tx, "RPM:%d,VEL:%.1f,GEAR:%d\n",
-                (int)EngTrModel_Y.EngineSpeed,
-                EngTrModel_Y.VehicleSpeed,
-                (int)EngTrModel_Y.Gear);
-                
-        USER_USART2_SendString(buffer_tx); // Enviar por PA2 a la ESP8266
-    }
-}
+        // LCD
+        LCD_Set_Cursor(1, 1);
+        LCD_Put_Str("RPM:");
+        LCD_Put_Num((int16_t)EngTrModel_Y.EngineSpeed);  
+        LCD_Set_Cursor(2, 1);
+        LCD_Put_Str("VEL:");
+        LCD_Put_Num((int16_t)EngTrModel_Y.VehicleSpeed); 
+        LCD_Set_Cursor(2, 9);
+        LCD_Put_Str("GEAR:");
+        LCD_Put_Num((int16_t)EngTrModel_Y.Gear);
 
+        // UART cada 1 segundo
+        uart_counter++;
+        if(uart_counter >= 25){
+            uart_counter = 0;
+            char buffer_tx[64];
+            sprintf(buffer_tx, "RPM:%d,VEL:%.1f,GEAR:%d\n",
+                    (int)EngTrModel_Y.EngineSpeed,
+                    EngTrModel_Y.VehicleSpeed,
+                    (int)EngTrModel_Y.Gear);
+            USER_USART2_SendString(buffer_tx);
+        }
 
-
-
-
-
-
-
+    }  // ← cierra if TIM4
+}      // ← cierra función
 
 
 void USER_TIM_Delay_100us(void){
@@ -343,16 +329,3 @@ void USER_TIM_Delay_1ms(void){
     TIM2->CR1 = TIM2->CR1 & ~TIM_CR1_CEN;
     TIM2->SR  = TIM2->SR & ~TIM_SR_UIF;
 }
-
-/* ════════════════════════════════════════════════════════════════════════════
- *  USER_Timer2_SetDuty — cambia duty cycle en tiempo real
- *
- *  CCR1 = duty_percent × 10  (escala: ARR+1 = 1000)
- *   0% → CCR1=0    50% → CCR1=500   100% → CCR1=1000
- * 
- * Borrarlo al final
- * ════════════════════════════════════════════════════════════════════════ */
-// void USER_Timer2_SetDuty(uint8_t duty_percent) {
-//     if (duty_percent > 100U) duty_percent = 100U;
-//     TIM2->CCR1 = (uint32_t)duty_percent * 10U;
-// }
