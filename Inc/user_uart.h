@@ -12,8 +12,8 @@ así como las macros necesarias para configurar el periférico.
 #include <stdio.h>
 
 
-/* ── BRR para 115200 bps a 64 MHz ── */
-#define USARTDIV   0x22C
+/* ── BRR para 9600 bps a 32 MHz ── */
+#define USARTDIV   0x0D05;
 
 /* ── Bits de control ── */
 #define USART_CR1_UE    ( 0x1UL << 13U )

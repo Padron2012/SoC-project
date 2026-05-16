@@ -26,7 +26,7 @@ void USER_TIM2_Delay_40ms(){
     TIM2->PSC = TIMER_PSC;   // 63
 
     // 4. ARR a 40,000 ticks = 40 ms 
-    TIM2->ARR = 39999U;   // 10 kHz / 400 = 25 Hz → 40 ms period
+    TIM2->ARR = 39999U;  // 1 MHz / 40000 = 25 Hz → 40 ms
 
     // 5. Limpiar flag UIF */
     TIM2->SR = TIM2->SR & ~TIM_SR_UIF;
@@ -223,7 +223,7 @@ void TIM4_IRQHandler(void){
     if(TIM4->SR & TIM_SR_UIF){  
         TIM4->SR = TIM4->SR & ~TIM_SR_UIF;
 
-        // Freno
+        // Freno — activo en LOW (pull-up de la NUCLEO)
         if(!(GPIOC->IDR & (0x1UL << 13U))){
             EngTrModel_U.BrakeTorque = 80.0;
         } else {
@@ -237,10 +237,11 @@ void TIM4_IRQHandler(void){
         // Modelo
         EngTrModel_step();
 
-        // PWM
+        // PWM LEDs
         USER_TIM3_PWM_SetSpeed(EngTrModel_Y.VehicleSpeed);
         
         // LCD
+        LCD_Clear();
         LCD_Set_Cursor(1, 1);
         LCD_Put_Str("RPM:");
         LCD_Put_Num((int16_t)EngTrModel_Y.EngineSpeed);  
@@ -252,19 +253,19 @@ void TIM4_IRQHandler(void){
         LCD_Put_Num((int16_t)EngTrModel_Y.Gear);
 
         // UART cada 1 segundo
-        uart_counter++;
-        if(uart_counter >= 25){
-            uart_counter = 0;
-            char buffer_tx[64];
-            sprintf(buffer_tx, "RPM:%d,VEL:%.1f,GEAR:%d\n",
-                    (int)EngTrModel_Y.EngineSpeed,
-                    EngTrModel_Y.VehicleSpeed,
-                    (int)EngTrModel_Y.Gear);
-            USER_USART2_SendString(buffer_tx);
-        }
+      uart_counter++;
+if(uart_counter >= 25){
+    uart_counter = 0;
+    char buffer_tx[64];
+    sprintf(buffer_tx, "THR:%.4f,ADC:%d,VEL:%.1f\n",
+            EngTrModel_U.Throttle,
+            (int)(EngTrModel_U.Throttle * 4095.0),
+            EngTrModel_Y.VehicleSpeed);
+    USER_USART2_SendString(buffer_tx);
+}
 
-    }  // ← cierra if TIM4
-}      // ← cierra función
+    }  // cierra if TIM4
+}      // cierra función
 
 
 void USER_TIM_Delay_100us(void){
